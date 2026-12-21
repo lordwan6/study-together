@@ -1,0 +1,17 @@
+# Firebase yükleme önbelleği
+.firebase/
+firebase-debug.log
+firestore-debug.log
+
+# Sistem dosyaları
+.DS_Store
+Thumbs.db
+
+# Test araçları
+node_modules/
+
+# Kişisel ayarlar ve gizli dosyalar (asla yüklenmesin)
+.env
+.env.*
+*.log
+

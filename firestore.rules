@@ -1,0 +1,113 @@
+rules_version = '2';
+// Güvenlik kuralları.
+// - Bir grubun her şeyini (sohbet, albüm, kayıtlar, denemeler, profiller) sadece o grubun ÜYELERİ okuyabilir.
+//   Üyelik her seferinde grubun members listesinden kontrol edilir; gruptan ayrılan biri hiçbir şeye erişemez.
+// - Herkes sadece kendi adına yazar ve sadece kendi yazdığını silebilir.
+// - Biri ayrılınca grup kapanır (closed): oraya bir daha kimse katılamaz, eski sohbet ve albüm yabancıya açılmaz.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function pairDoc(pairId) { return get(/databases/$(database)/documents/pairs/$(pairId)); }
+    function isMember(pairId) {
+      return signedIn() && pairId is string && exists(/databases/$(database)/documents/pairs/$(pairId))
+        && me() in pairDoc(pairId).data.members;
+    }
+    function smallPhoto(d) { return d.get('photo', null) == null || (d.photo is string && d.photo.size() < 150000); }
+    function isClosed(d) { return d.get('closed', false) == true; }
+
+    match /users/{uid} {
+      // Kendi profilin ya da aynı gruptaki partnerin
+      allow read: if signedIn() && (me() == uid || isMember(resource.data.get('pairId', null)));
+      allow create: if signedIn() && me() == uid && request.resource.data.pairId == null;
+      // pairId'yi sadece üyesi olduğun bir gruba ayarlayabilir ya da boşaltabilirsin (ayrılma)
+      allow update: if signedIn() && me() == uid
+        && smallPhoto(request.resource.data)
+        && (
+          request.resource.data.pairId == resource.data.pairId ||
+          request.resource.data.pairId == null ||
+          me() in getAfter(/databases/$(database)/documents/pairs/$(request.resource.data.pairId)).data.members
+        );
+      // Hesap silme: sadece kendi profilin
+      allow delete: if signedIn() && me() == uid;
+    }
+
+    match /pairs/{pairId} {
+      // Üyeler her zaman okur. Kodla katılmak için: grup yoksa ya da tek kişilik ve açıksa okunabilir.
+      // Dolu ya da kapanmış bir grubu yabancı okuyamaz.
+      allow get: if signedIn() && (
+        resource == null ||
+        me() in resource.data.members ||
+        (resource.data.members.size() == 1 && !isClosed(resource.data))
+      );
+      allow create: if signedIn() && request.resource.data.members == [me()] && !isClosed(request.resource.data);
+      allow update: if signedIn() && (
+        // Üyeler: grup adı, fotoğraf, haftanın konusu, tezahürat... Üye listesi değişmez, kapanan grup yeniden açılamaz.
+        (me() in resource.data.members
+          && request.resource.data.members == resource.data.members
+          && isClosed(request.resource.data) == isClosed(resource.data)
+          && request.resource.data.get('left', null) == resource.data.get('left', null)
+          && smallPhoto(request.resource.data))
+        ||
+        // Katılma: sadece kendini ekleyebilirsin, grup en fazla 2 kişi ve kapalı olmamalı
+        (resource.data.members.size() == 1 && !isClosed(resource.data)
+          && request.resource.data.members.size() == 2
+          && request.resource.data.members.hasAll(resource.data.members)
+          && me() in request.resource.data.members
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']))
+        ||
+        // Ayrılma: sadece kendini çıkarırsın, grup kapanır ve adın "ayrıldı" listesine yazılır
+        (me() in resource.data.members
+          && !(me() in request.resource.data.members)
+          && request.resource.data.members.size() == resource.data.members.size() - 1
+          && resource.data.members.hasAll(request.resource.data.members)
+          && isClosed(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'closed', 'left'])
+          && request.resource.data.left.diff(resource.data.get('left', {})).affectedKeys().hasOnly([me()]))
+      );
+
+      // Sohbet: sadece üyeler okur, herkes kendi adına yazar, kendi mesajını siler
+      match /messages/{id} {
+        allow read: if isMember(pairId);
+        allow create: if isMember(pairId) && request.resource.data.uid == me()
+          && request.resource.data.get('text', '') is string && request.resource.data.get('text', '').size() <= 2000;
+        allow delete: if isMember(pairId) && resource.data.uid == me();
+      }
+      // Albüm: küçük önizleme burada, büyük dosya media'da. Tepki (emoji) dışında kimse başkasının fotoğrafını değiştiremez.
+      match /album/{id} {
+        allow read: if isMember(pairId);
+        allow create: if isMember(pairId) && request.resource.data.uid == me()
+          && request.resource.data.get('thumb', '') is string && request.resource.data.get('thumb', '').size() < 150000;
+        allow update: if isMember(pairId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
+          && request.resource.data.get('reactions', {}).diff(resource.data.get('reactions', {})).affectedKeys().hasOnly([me()]);
+        allow delete: if isMember(pairId) && resource.data.uid == me();
+      }
+      // Fotoğraf ve ses kaydı parçaları
+      match /media/{id} {
+        allow read: if isMember(pairId);
+        allow create: if isMember(pairId) && request.resource.data.uid == me()
+          && request.resource.data.data is string && request.resource.data.data.size() <= 700000;
+        allow delete: if isMember(pairId) && resource.data.uid == me();
+      }
+    }
+
+    // Çalışma kayıtları ve denemeler: kendi kayıtların her zaman, partnerinkiler sadece aynı gruptayken
+    match /logs/{id} {
+      allow read: if signedIn() && (resource.data.uid == me() || isMember(resource.data.pairId));
+      allow create: if signedIn() && request.resource.data.uid == me()
+        && isMember(request.resource.data.pairId)
+        && request.resource.data.minutes is number && request.resource.data.minutes > 0
+        && request.resource.data.minutes <= 1440;
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    match /exams/{id} {
+      allow read: if signedIn() && (resource.data.uid == me() || isMember(resource.data.pairId));
+      allow create: if signedIn() && request.resource.data.uid == me()
+        && isMember(request.resource.data.pairId);
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+  }
+}
