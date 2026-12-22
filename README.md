@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/cover-dark.png">
+  <img src="docs/images/cover-light.png" width="100%" alt="Ortak Çalışma cover on graph paper: the slogan &quot;Study apart, keep one streak&quot; next to three phones showing the home page, the running study timer and the page the two partners share.">
+</picture>
+
 # Ortak Çalışma (Study Together)
 
 A study-buddy app for two people preparing for **YKS**, Turkey's national university entrance exam.
@@ -8,6 +13,47 @@ It is a phone-first web app (PWA): open it in the browser and add it to your hom
 The interface is available in Turkish and English.
 
 Live: https://ortak-calisma.web.app
+
+## Screens
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/images/screen-home.png" width="230" alt="Home page: two rings with both partners' study time today, a 4-day shared streak, the days of the week and a Start studying button."><br>
+      <b>Home</b><br>
+      <sub>Today's study time for both of you, the shared streak and this week.</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/images/screen-timer.png" width="230" alt="Study timer running at 47 minutes, with the orange ring about three quarters full and buttons to pause, finish or take a break."><br>
+      <b>Timer</b><br>
+      <sub>The ring fills toward your daily goal. Breaks are counted separately.</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/images/screen-us.png" width="230" alt="Us page: both partners side by side, a note that Sam is studying now, a 4-day shared streak and buttons for a boost, chat and album."><br>
+      <b>Us</b><br>
+      <sub>Your partner's live status, the streak you share, chat and album.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/images/screen-progress.png" width="230" alt="Progress page: a line chart of TYT net scores rising to 65.75 and bars comparing each subject with its goal."><br>
+      <b>Progress</b><br>
+      <sub>TYT and AYT net scores, and how far each subject is from your goal.</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/images/screen-chat.png" width="230" alt="Chat between the two partners with text messages and a 7-second voice message."><br>
+      <b>Chat</b><br>
+      <sub>Text and voice messages with sent and read receipts.</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/images/screen-menu-dark.png" width="230" alt="Main menu in the dark theme: a boost note from Sam and a calendar page counting 545 days until YKS."><br>
+      <b>Dark theme</b><br>
+      <sub>The main menu, with a note from your partner and the exam countdown.</sub>
+    </td>
+  </tr>
+</table>
+
+The screenshots are from demo mode. The people and the data in them are made up.
 
 ## Features
 
