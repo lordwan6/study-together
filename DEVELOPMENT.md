@@ -6,17 +6,13 @@ Partners see each other's study time and keep each other motivated. Subjects and
 
 Live: https://ortak-calisma.web.app (Firebase Hosting). The app is used every day and holds real user data.
 
-## Ground rules
-
-- **Never touch live data.** Do not delete, overwrite, reset or move anything in Firestore
-  (users, pairs, logs, exams, messages, album, media). No bulk fixes or data migrations.
-- **Stay backwards compatible.** Fields missing from old records arrive as `undefined`, and the code must handle that.
-  Adding a new field is fine; changing the meaning of an existing one is not.
-- **Deploy hosting only:** `firebase deploy --only hosting --project ortak-calisma --non-interactive`.
-  If `firestore.rules` changed, also run `--only firestore:rules`. Never run a plain `firebase deploy`.
-- The project runs on Firebase's free **Spark** plan. It must work without paid services (Blaze, Cloud Functions, Storage).
-- **The repository is public.** Never put real names, schools, cities, emails, phone numbers, passwords or keys
-  into code, comments, sample text, demo data or tests. Use the made-up names in `js/names.js` when you need one.
+## Before changing something
+- The live Firestore database belongs to real users, so nothing in it is edited, moved or deleted by hand. Try changes in demo mode.
+- Old records may not have newer fields. The code treats a missing field as `undefined`, and the meaning of an existing field does not change.
+- Only hosting is deployed: `firebase deploy --only hosting --project ortak-calisma`.
+  If `firestore.rules` changed, deploy it with `--only firestore:rules`.
+- Everything has to fit in Firebase's free Spark plan, so there are no Cloud Functions and no Storage.
+- Demo data and tests use the made-up names in `js/names.js`, never real people.
 
 ## Tech stack
 
@@ -31,7 +27,7 @@ The Firebase JS SDK is loaded from the gstatic CDN (`firebasejs/10.12.2`) with d
 | `js/logic.js` | Pure calculations: dates, goal hours, streaks, freezes, net scores, time formats. `MIN_GOAL_HOURS = 2`. |
 | `js/curriculum.js` | Subject and topic lists (TYT/AYT, Maarif model). |
 | `js/sources.js` | Study sources: YouTube and publishers. |
-| `js/icons.js` | Hand-drawn SVG icons (`icon('coffee')`). |
+| `js/icons.js` | SVG icons (`icon('coffee')`). |
 | `js/doodles.js` | Graph-paper notebook doodles in the background (formulas). |
 | `js/fx.js` | Celebrations, haptics, small animations. |
 | `js/quotes.js` | Motivational quotes. |
@@ -44,8 +40,8 @@ The Firebase JS SDK is loaded from the gstatic CDN (`firebasejs/10.12.2`) with d
 | `manifest.webmanifest`, `icons/` | PWA metadata and app icons. |
 | `reminders/*.ics` | Daily reminder calendar files for 17:00 to 23:00 (downloaded from Settings). |
 | `firestore.rules` | Security rules. |
-| `tests/` | Emulator tests for the rules (`cd tests && npm install && npm test`). Never touch live data. Not deployed. |
-| `KURULUM.md` | Setup-from-scratch guide in Turkish. The Netlify part is outdated; the site now uses Firebase Hosting. |
+| `tests/` | Emulator tests for the rules (`cd tests && npm install && npm test`). They run on the emulator and are not deployed. |
+| `KURULUM.md` | Setup-from-scratch guide in Turkish. |
 
 ### Pages (hash routing, e.g. `#sayac`)
 - Tabs: `home`, `biz` (us), `gelisim` (progress charts), `kayitlar` (history).
@@ -78,7 +74,7 @@ The Firebase JS SDK is loaded from the gstatic CDN (`firebasejs/10.12.2`) with d
 - `heic-to@1.6.7` (jsDelivr): converts HEIC photos to JPEG. Loaded only when a HEIC file is picked (~3 MB).
 
 ## Design rules
-- Look: a **graph-paper notebook**. It should feel hand-made and polished.
+- Look: a graph-paper notebook.
 - No decorative emoji in the UI. The only exception is emoji reactions on album photos.
 - UI text is written in Turkish in the code (plain and friendly). When you add Turkish text, add its English version to `js/i18n-en.js`.
   To find missing translations, open `?demo&i18n-missing`, click around and type `__missing` in the console.

@@ -1,16 +1,11 @@
 # Ortak Çalışma: Kurulum Rehberi
 
-> **Durum (14 Aralık 2026):** Kurulum tamamlandı. Firebase projesi `ortak-calisma`, uygulama
-> https://ortak-calisma.web.app adresinde yayında. Kod değişince yeniden yüklemek için bu klasörde:
-> `firebase deploy --only hosting` (kurallar değişirse: `firebase deploy --only firestore:rules`).
-> Aşağıdaki adımlar sadece sıfırdan yeni bir proje kurmak gerekirse diye duruyor.
+Bu rehber, uygulamanın sana ait bir kopyasını sıfırdan kurmak içindir.
 
 Kurulum bir kez yapılır ve yaklaşık 20 dakika sürer. **Bilgisayar gerekiyor.** Sonrasında her şey telefondan kullanılır.
 Her şey ücretsiz. Kredi kartı istenmez.
 
-Kullanılan iki ücretsiz servis var:
-- **Firebase (Google):** hesaplar ve veriler burada tutulur.
-- **Netlify:** uygulamanın internet adresi buradan yayınlanır.
+Hesaplar, veriler ve uygulamanın internet adresi Firebase'de (Google) durur.
 
 ---
 
@@ -57,15 +52,20 @@ Kullanılan iki ücretsiz servis var:
    ```
    > Bu ayarlar gizli değil, bir sayfada görünmelerinde sakınca yok. Güvenliği Adım 3'teki kurallar sağlıyor.
 
-## Adım 5: Uygulamayı internete koy (Netlify)
+## Adım 5: Uygulamayı internete koy
 
-1. https://app.netlify.com/drop adresine git.
-2. Ücretsiz hesap aç. Google ile giriş yapabilirsin. Hesap açmazsan site 1 saat sonra silinir.
-3. **Bu klasörün tamamını** (içinde `index.html` olan klasörü) sayfadaki kutuya sürükle-bırak.
-4. Birkaç saniye içinde `https://bir-isim-12345.netlify.app` gibi bir adres verilir.
-5. İstersen **Site configuration → Change site name** ile adresi `ortak-calisma-xyz.netlify.app` gibi bir şeyle değiştirebilirsin.
+1. Bilgisayarda [Node.js](https://nodejs.org) kurulu olsun. Sonra Firebase aracını kur ve giriş yap:
+   ```
+   npm install -g firebase-tools
+   firebase login
+   ```
+2. Bu klasörde şu komutu çalıştır. `<proje-kimliği>` yerine Adım 1'de açtığın projenin kimliğini yaz:
+   ```
+   firebase deploy --only hosting --project <proje-kimliği>
+   ```
+3. Komut bitince adres ekrana yazılır: `https://<proje-kimliği>.web.app`
 
-> **Sonradan güncelleme:** Kodda değişiklik olursa Netlify'da sitenin **Deploys** sekmesine gidip klasörü yine sürükle-bırak yapman yeterli. Verilerin Firebase'de olduğu için hiçbir şey silinmez.
+Kodda değişiklik yaparsan `sw.js` içindeki `CACHE` sürümünü artırıp aynı komutu yeniden çalıştır. Veriler etkilenmez.
 
 ## Adım 6: Telefona yükle
 
@@ -73,7 +73,7 @@ Kullanılan iki ücretsiz servis var:
 1. Adresi **Safari**'de aç. Chrome'da olmaz, iPhone'da ana ekrana ekleme Safari'den yapılıyor.
 2. Alttaki **Paylaş** düğmesine (kare ve yukarı ok) bas.
 3. **"Ana Ekrana Ekle"** seçeneğine bas, sonra **Ekle**'ye bas.
-4. Artık ana ekranında 🔥 simgeli bir uygulama var.
+4. Uygulamanın simgesi ana ekrana gelir.
 
 **Android:** Adresi Chrome'da aç, **⋮ menüsü → "Ana ekrana ekle"** (ya da "Uygulamayı yükle") seçeneğine bas.
 
@@ -92,7 +92,7 @@ Kullanılan iki ücretsiz servis var:
 ## Sık sorulanlar
 
 **Ücretsiz plan yeter mi?**
-Fazlasıyla. Firebase'in ücretsiz planı günde 50.000 okuma izni veriyor, siz ikiniz günde birkaç yüz okuma yaparsınız. Netlify'ın ücretsiz planı da bu boyutta bir site için yeterli.
+Fazlasıyla. Firebase'in ücretsiz planı günde 50.000 okuma izni veriyor, siz ikiniz günde birkaç yüz okuma yaparsınız. Hosting için de ücretsiz plan yeterli.
 
 **İnternet yokken çalışır mı?**
 Uygulama açılır ve girdiğin kayıtlar telefonda bekler. İnternet gelince kendiliğinden gönderilir.
